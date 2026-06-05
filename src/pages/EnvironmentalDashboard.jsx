@@ -1,15 +1,11 @@
 import { useState, useEffect } from "react";
 import { getAllParticipants, updateParticipantVerificationStatus, updateDocumentStatus } from "../api/participantApi";
 import Loading from "../components/Loading";
-import Alert from "../components/Alert";
+import { toast } from "react-toastify";
 
 export default function EnvironmentalDashboard() {
     const [participants, setParticipants] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-    const [successMessage, setSuccessMessage] = useState("");
-    
-    // 🚀 New State for Tab Filtering
     const [activeTab, setActiveTab] = useState("PENDING");
 
     const loadData = async () => {
@@ -17,9 +13,8 @@ export default function EnvironmentalDashboard() {
             setLoading(true);
             const data = await getAllParticipants();
             setParticipants(data || []);
-            setError("");
         } catch (err) {
-            setError(err.response?.data?.message || "Failed to load verification queue.");
+            toast.error(err.response?.data?.message || "Failed to load verification queue.");
         } finally {
             setLoading(false);
         }
@@ -35,22 +30,21 @@ export default function EnvironmentalDashboard() {
 
             if (newStatus === "VERIFIED") {
                 await updateParticipantVerificationStatus(profileId, "VERIFIED");
-                setSuccessMessage("Document and Profile Auto-Verified Successfully!");
+                toast.success("Document and Profile Auto-Verified Successfully!");
             } else if (newStatus === "REJECTED") {
                 await updateParticipantVerificationStatus(profileId, "REJECTED");
-                setSuccessMessage("Document and Profile Rejected.");
+                toast.error("Document and Profile Rejected.");
             }
             
-            setTimeout(() => setSuccessMessage(""), 4000);
             loadData(); 
         } catch (err) {
-            setError("Failed to process the verification.");
+            toast.error("Failed to process the verification.");
         }
     };
 
     const handleViewDocument = (base64Data) => {
         if (!base64Data) {
-            alert("Document data is missing from the database.");
+            toast.error("Document data is missing from the database.");
             return;
         }
         
@@ -65,11 +59,10 @@ export default function EnvironmentalDashboard() {
         if (newWindow) {
             newWindow.document.write(`<iframe src="${fileSource}" frameborder="0" style="border:0; top:0px; left:0px; bottom:0px; right:0px; width:100%; height:100%;" allowfullscreen></iframe>`);
         } else {
-            alert("Please allow popups to view the documents.");
+            toast.error("Please allow popups to view the documents.");
         }
     };
 
-    // 🚀 Filter the data based on the selected tab
     const filteredParticipants = participants.filter(p => {
         if (activeTab === "ALL") return true;
         return p.status === activeTab;
@@ -89,10 +82,6 @@ export default function EnvironmentalDashboard() {
                 </button>
             </div>
 
-            {error && <Alert message={error} type="danger" onClose={() => setError("")} />}
-            {successMessage && <Alert message={successMessage} type="success" onClose={() => setSuccessMessage("")} />}
-
-            {/* 🚀 The Navigation Tabs */}
             <ul className="nav nav-tabs mb-4 border-bottom-0">
                 <li className="nav-item">
                     <button 

@@ -14,11 +14,13 @@ import {
 } from "../api/disbursementApi";
 import ContentGate from "../components/ContentGate";
 import { useAuth } from "../auth/AuthContext";
+import { usePermission } from "../hooks/usePermission";
 import { getParticipantById } from "../api/participantApi";
 import { getProgramById } from "../api/programApi";
  
 export default function IncentivesPage() {
   const { getUserId } = useAuth();
+  const permission = usePermission();
   const officerUserId = getUserId();
  
   const [activeTab, setActiveTab] = useState("list");
@@ -272,21 +274,28 @@ export default function IncentivesPage() {
       {loading && <Loading />}
  
       <ul className="nav nav-tabs mb-4">
-        {["list", "create", "disbursements"].map((tab) => (
-          <li className="nav-item" key={tab}>
-            <button
-              className={`nav-link ${
-                activeTab === tab ? "active fw-semibold" : ""
-              }`}
-              onClick={() => {
-                setActiveTab(tab);
-                clearMessages();
-              }}
-            >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            </button>
-          </li>
-        ))}
+        {["list", "create", "disbursements"].map((tab) => {
+          // Show "list" tab to all users
+          // Show "create" and "disbursements" tabs only to DISBURSEMENT_OFFICER
+          if (tab !== "list" && !permission.hasAuthority("DISBURSEMENT_OFFICER")) {
+            return null;
+          }
+          return (
+            <li className="nav-item" key={tab}>
+              <button
+                className={`nav-link ${
+                  activeTab === tab ? "active fw-semibold" : ""
+                }`}
+                onClick={() => {
+                  setActiveTab(tab);
+                  clearMessages();
+                }}
+              >
+                {tab.charAt(0).toUpperCase() + tab.slice(1)}
+              </button>
+            </li>
+          );
+        })}
       </ul>
  
       {/* ========== LIST TAB ========== */}

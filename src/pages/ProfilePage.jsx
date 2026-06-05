@@ -1,8 +1,8 @@
 import { useState, useEffect, useCallback } from "react";
 import { getParticipantByUserId, updateParticipant, getParticipantDocuments } from "../api/participantApi";
 import Loading from "../components/Loading";
-import Alert from "../components/Alert";
 import DocumentUploadModal from "../components/DocumentUploadModal";
+import { toast } from "react-toastify";
 
 export default function ProfilePage() {
     const user = JSON.parse(localStorage.getItem("userData") || "{}");
@@ -13,7 +13,6 @@ export default function ProfilePage() {
     const [profile, setProfile] = useState({});
     const [documents, setDocuments] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
     const [editMode, setEditMode] = useState(false);
     const [formData, setFormData] = useState({});
     const [showModal, setShowModal] = useState(false);
@@ -51,9 +50,8 @@ export default function ProfilePage() {
                 const docsData = await getParticipantDocuments(actualParticipantId);
                 setDocuments(docsData || []);
             }
-            setError("");
         } catch (err) {
-            setError(err.response?.data?.message || "Failed to load participant profile.");
+            toast.error(err.response?.data?.message || "Failed to load participant profile.");
         } finally {
             setLoading(false);
         }
@@ -61,7 +59,7 @@ export default function ProfilePage() {
 
     useEffect(() => {
         if (!token) {
-            setError("User data not found. Please log in again.");
+            toast.error("User data not found. Please log in again.");
             setLoading(false);
             return;
         }
@@ -109,9 +107,36 @@ export default function ProfilePage() {
     };
 
     const handleSaveProfile = async () => {
-        if (!formData.legalName || !formData.address || (!formData.phone && !formData.email)) {
-            setError("Please fill in all mandatory fields.");
+        const nameRegex = /^[a-zA-Z\s.]{3,100}$/;
+        if (!nameRegex.test(formData.legalName)) {
+            toast.error("Legal Name must be 3-100 characters and contain only letters, spaces, or dots.");
             return;
+        }
+
+        if (formData.address.trim().length < 15) {
+            toast.error("Please provide a complete address (minimum 15 characters).");
+            return;
+        }
+
+        if (!formData.phone && !formData.email) {
+            toast.error("You must provide at least a Phone Number or an Email address.");
+            return;
+        }
+
+        if (formData.phone) {
+            const phoneRegex = /^(?:\+91|91)?[6-9]\d{9}$/;
+            if (!phoneRegex.test(formData.phone)) {
+                toast.error("Please provide a valid Indian 10-digit phone number.");
+                return;
+            }
+        }
+
+        if (formData.email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formData.email)) {
+                toast.error("Please provide a valid email address.");
+                return;
+            }
         }
 
         try {
@@ -128,9 +153,9 @@ export default function ProfilePage() {
             });
             setEditMode(false);
             loadParticipantProfile();
-            setError("");
+            toast.success("Profile updated successfully!");
         } catch (err) {
-            setError(err.response?.data?.message || "Failed to update profile");
+            toast.error(err.response?.data?.message || "Failed to update profile");
         }
     };
 
@@ -155,8 +180,6 @@ export default function ProfilePage() {
     return (
         <div>
             <h2 className="mb-4">My Profile</h2>
-
-            {error && <Alert message={error} type="danger" />}
 
             <div className="row">
                 <div className={`col-md-${isInternalUser ? '12' : '6'} mb-4`}>
@@ -351,7 +374,9 @@ export default function ProfilePage() {
                     show={showModal} 
                     handleClose={() => setShowModal(false)} 
                     profileId={profile.id} 
-                    onUploadSuccess={loadParticipantProfile} 
+                    onUploadSuccess={() => {
+                        loadParticipantProfile();
+                    }} 
                 />
             )}
         </div>

@@ -9,11 +9,24 @@ export default function DocumentUploadModal({ show, handleClose, profileId, onUp
 
     const handleFileChange = (e) => {
         const selectedFile = e.target.files[0];
-        if (selectedFile && selectedFile.size > 20 * 1024 * 1024) {
-            setError('File size must be less than 20MB');
+        
+        if (!selectedFile) return;
+
+        const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+        if (!allowedTypes.includes(selectedFile.type)) {
+            setError('Invalid format. Please upload a PDF, JPG, or PNG.');
             setFile(null);
+            e.target.value = null;
             return;
         }
+
+        if (selectedFile.size > 20 * 1024 * 1024) {
+            setError('File size must be less than 20MB');
+            setFile(null);
+            e.target.value = null;
+            return;
+        }
+
         setError('');
         setFile(selectedFile);
     };

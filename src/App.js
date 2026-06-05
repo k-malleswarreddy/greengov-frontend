@@ -1,4 +1,6 @@
 import { Routes, Route } from "react-router-dom";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import MainLayout from "./components/MainLayout";
 import HomePage from "./pages/HomePage";
 import LoginPage from "./pages/LoginPage";
@@ -18,169 +20,33 @@ import NotFoundPage from "./pages/NotFoundPage";
 import ProtectedRoute from "./auth/ProtectedRoute";
 import SetupProfilePage from "./pages/SetupProfilePage";
 import OfficersManagementPage from "./pages/OfficersManagementPage";
-import EnvironmentalDashboard from './pages/EnvironmentalDashboard'; 
+import EnvironmentalDashboard from './pages/EnvironmentalDashboard';
 
 function App() {
   return (
-    <Routes>
-      {/* Home page - for unauthenticated users */}
-      <Route path="/" element={<HomePage />} />
-
-      {/* Public routes */}
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
-      <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-
-      {/* Protected routes with MainLayout */}
-      <Route
-        path="/dashboard"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <DashboardPage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/setup-profile"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <SetupProfilePage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/programs"
-        element={
-          <ProtectedRoute  >
-            <MainLayout>
-              <ProgramsPage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/applications"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <ApplicationsPage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/projects"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <ProjectsPage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/incentives"
-        element={
-          <ProtectedRoute 
-            requiredAuthorities={["DISBURSEMENT_OFFICER", "COMPLIANCE_OFFICER"]}
-            requiredRoles={["CITIZEN", "BUSINESS_OWNER"]}
-          >
-            <MainLayout>
-              <IncentivesPage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/compliance"
-        element={
-          <ProtectedRoute requiredAuthority="COMPLIANCE_OFFICER">
-            <MainLayout>
-              <CompliancePage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/audit"
-        element={
-          <ProtectedRoute requiredAuthority="AUDIT_MANAGER">
-            <MainLayout>
-              <AuditPage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-      
-      <Route
-        path="/reports"
-        element={
-          <ProtectedRoute requiredAuthorities={["ADMIN", "PROGRAM_MANAGER"]}>
-            <MainLayout>
-              <ReportsPage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/resources"
-        element={
-          <ProtectedRoute requiredAuthorities={["ADMIN", "PROGRAM_MANAGER"]}>
-            <MainLayout>
-              <ResourcesPage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-
-      <Route
-        path="/profile"
-        element={
-          <ProtectedRoute>
-            <MainLayout>
-              <ProfilePage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      <Route
-        path="/officers"
-        element={
-          <ProtectedRoute requiredAuthority="ADMIN">
-            <MainLayout>
-              <OfficersManagementPage />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* 🌿 THE MISSING ROUTE: Secure Officer Dashboard */}
-      <Route
-        path="/officer-dashboard"
-        element={
-          <ProtectedRoute requiredAuthority="ADMIN">
-            <MainLayout>
-              <EnvironmentalDashboard />
-            </MainLayout>
-          </ProtectedRoute>
-        }
-      />
-
-      {/* Fallback */}
-      <Route path="*" element={<NotFoundPage />} />
-    </Routes>
+    <>
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+        <Route path="/dashboard" element={<ProtectedRoute><MainLayout><DashboardPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/setup-profile" element={<ProtectedRoute><MainLayout><SetupProfilePage /></MainLayout></ProtectedRoute>} />
+        <Route path="/programs" element={<ProtectedRoute><MainLayout><ProgramsPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/applications" element={<ProtectedRoute><MainLayout><ApplicationsPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/projects" element={<ProtectedRoute><MainLayout><ProjectsPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/incentives" element={<ProtectedRoute requiredAuthorities={["DISBURSEMENT_OFFICER", "COMPLIANCE_OFFICER"]} requiredRoles={["CITIZEN", "BUSINESS_OWNER"]}><MainLayout><IncentivesPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/compliance" element={<ProtectedRoute requiredAuthority="COMPLIANCE_OFFICER"><MainLayout><CompliancePage /></MainLayout></ProtectedRoute>} />
+        <Route path="/audit" element={<ProtectedRoute requiredAuthority="AUDIT_MANAGER"><MainLayout><AuditPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/reports" element={<ProtectedRoute requiredAuthorities={["ADMIN", "PROGRAM_MANAGER"]}><MainLayout><ReportsPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/resources" element={<ProtectedRoute requiredAuthorities={["ADMIN", "PROGRAM_MANAGER"]}><MainLayout><ResourcesPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/profile" element={<ProtectedRoute><MainLayout><ProfilePage /></MainLayout></ProtectedRoute>} />
+        <Route path="/officers" element={<ProtectedRoute requiredAuthority="ADMIN"><MainLayout><OfficersManagementPage /></MainLayout></ProtectedRoute>} />
+        <Route path="/officer-dashboard" element={<ProtectedRoute requiredAuthority="ENVIRONMENT_OFFICER"><MainLayout><EnvironmentalDashboard /></MainLayout></ProtectedRoute>} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+      <ToastContainer position="top-right" autoClose={3000} hideProgressBar={false} newestOnTop={true} closeOnClick theme="colored" />
+    </>
   );
 }
 

@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { registerParticipant } from "../api/participantApi";
-import Alert from "../components/Alert";
+import { toast } from "react-toastify";
 
 export default function SetupProfilePage() {
     const navigate = useNavigate();
@@ -10,7 +10,6 @@ export default function SetupProfilePage() {
     const currentUserId = user.id || user.userId;
 
     const [loading, setLoading] = useState(false);
-    const [error, setError] = useState("");
     const [derivedEntityType, setDerivedEntityType] = useState("CITIZEN");
 
     const [formData, setFormData] = useState({
@@ -45,12 +44,27 @@ export default function SetupProfilePage() {
     const handleSubmit = async (e) => {
         e.preventDefault();
         setLoading(true);
-        setError("");
 
-        if (!formData.phone && !formData.email) {
-            setError("You must provide at least a Phone Number or an Email address.");
+        const nameRegex = /^[a-zA-Z\s.]{3,100}$/;
+        if (!nameRegex.test(formData.legalName)) {
+            toast.error("Legal Name must be 3-100 characters and contain only letters, spaces, or dots.");
             setLoading(false);
             return;
+        }
+
+        if (!formData.phone && !formData.email) {
+            toast.error("You must provide at least a Phone Number or an Email address.");
+            setLoading(false);
+            return;
+        }
+
+        if (formData.email) {
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(formData.email)) {
+                toast.error("Please provide a valid email address.");
+                setLoading(false);
+                return;
+            }
         }
 
         const contactJson = JSON.stringify({
@@ -68,9 +82,10 @@ export default function SetupProfilePage() {
                 contactInfo: contactJson
             });
 
+            toast.success("Profile completed successfully!");
             navigate("/profile");
         } catch (err) {
-            setError(err.response?.data?.message || "Failed to create profile.");
+            toast.error(err.response?.data?.message || "Failed to create profile.");
         } finally {
             setLoading(false);
         }
@@ -83,8 +98,6 @@ export default function SetupProfilePage() {
                     <h2 className="fw-bold text-success mb-1">Welcome, {user.username}!</h2>
                     <p className="text-muted">Let's complete your GreenGov profile</p>
                 </div>
-
-                {error && <Alert type="danger" message={error} />}
 
                 <div className="card shadow-sm border-0 rounded-3 p-4">
                     <form onSubmit={handleSubmit}>
